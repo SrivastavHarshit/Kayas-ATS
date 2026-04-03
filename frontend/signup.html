@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kayas ATS — Create Account</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #2563eb; --primary-light: #3b82f6; --primary-dark: #1d4ed8;
+    --primary-50: #eff6ff; --primary-100: #dbeafe; --primary-200: #bfdbfe;
+    --accent: #0ea5e9; --bg: #f0f7ff; --white: #ffffff;
+    --text: #0f172a; --text2: #334155; --muted: #64748b; --muted2: #94a3b8;
+    --border: #e2e8f0; --green: #059669;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:var(--bg); min-height:100vh; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; }
+
+  body::before { content:''; position:absolute; inset:0; background-image:linear-gradient(var(--primary-100) 1px, transparent 1px),linear-gradient(90deg, var(--primary-100) 1px, transparent 1px); background-size:40px 40px; opacity:.4; }
+
+  .bg-blob { position:absolute; border-radius:50%; filter:blur(80px); opacity:.35; pointer-events:none; }
+  .blob1 { width:600px; height:600px; background:radial-gradient(circle,#bfdbfe,#93c5fd); top:-200px; right:-150px; }
+  .blob2 { width:400px; height:400px; background:radial-gradient(circle,#dbeafe,#bae6fd); bottom:-100px; left:-100px; }
+
+  .wrapper { display:grid; grid-template-columns:1fr 1fr; max-width:960px; width:95%; background:var(--white); border-radius:24px; box-shadow:0 8px 32px rgba(37,99,235,.14),0 2px 8px rgba(0,0,0,.06); overflow:hidden; border:1px solid var(--border); position:relative; z-index:1; animation:fadeUp .5s ease; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+  /* LEFT PANEL */
+  .left-panel { background:linear-gradient(145deg,var(--primary-dark),var(--primary),var(--accent)); padding:48px 40px; display:flex; flex-direction:column; justify-content:space-between; position:relative; overflow:hidden; }
+  .left-panel::before { content:''; position:absolute; width:300px; height:300px; border-radius:50%; background:rgba(255,255,255,.06); top:-80px; right:-80px; }
+  .left-panel::after { content:''; position:absolute; width:200px; height:200px; border-radius:50%; background:rgba(255,255,255,.05); bottom:-60px; left:-60px; }
+
+  .brand { display:flex; align-items:center; gap:12px; }
+  .brand-icon { width:44px; height:44px; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.25); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; }
+  .brand-name { font-family:'Sora',sans-serif; font-size:22px; font-weight:800; color:white; }
+
+  .hero-text { position:relative; z-index:1; }
+  .hero-title { font-family:'Sora',sans-serif; font-size:30px; font-weight:800; color:white; line-height:1.25; margin-bottom:14px; }
+  .hero-title span { color:rgba(255,255,255,.6); }
+  .hero-desc { font-size:14px; color:rgba(255,255,255,.75); line-height:1.7; margin-bottom:28px; }
+
+  .steps { display:flex; flex-direction:column; gap:14px; position:relative; z-index:1; }
+  .step { display:flex; align-items:flex-start; gap:14px; }
+  .step-num { width:28px; height:28px; border-radius:50%; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.25); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:white; flex-shrink:0; margin-top:1px; }
+  .step-text strong { display:block; font-size:13px; color:white; font-weight:600; margin-bottom:2px; }
+  .step-text span { font-size:12px; color:rgba(255,255,255,.6); }
+
+  .left-footer { font-size:12px; color:rgba(255,255,255,.45); position:relative; z-index:1; }
+
+  /* RIGHT PANEL */
+  .right-panel { padding:44px; display:flex; flex-direction:column; justify-content:center; overflow-y:auto; max-height:100vh; }
+
+  .form-header { margin-bottom:28px; }
+  .form-title { font-family:'Sora',sans-serif; font-size:24px; font-weight:800; color:var(--text); margin-bottom:6px; }
+  .form-subtitle { font-size:13.5px; color:var(--muted); }
+  .form-subtitle a { color:var(--primary); font-weight:600; text-decoration:none; }
+  .form-subtitle a:hover { color:var(--primary-dark); }
+
+  .form-group { margin-bottom:16px; }
+  .form-label { display:block; font-size:11px; font-weight:700; color:var(--text2); text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; }
+  .input-wrap { position:relative; }
+  .input-icon { position:absolute; left:13px; top:50%; transform:translateY(-50%); font-size:15px; pointer-events:none; }
+  .form-input { width:100%; background:var(--primary-50); border:1.5px solid var(--border); border-radius:10px; padding:11px 13px 11px 40px; color:var(--text); font-size:13.5px; font-family:'DM Sans',sans-serif; outline:none; transition:all .2s; }
+  .form-input:focus { border-color:var(--primary); background:white; box-shadow:0 0 0 3px rgba(37,99,235,.1); }
+  .form-input::placeholder { color:var(--muted2); }
+  .form-input.no-icon { padding-left:13px; }
+
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+  .password-hint { font-size:11px; color:var(--muted2); margin-top:5px; }
+
+  /* STRENGTH BAR */
+  .strength-bar { height:4px; border-radius:4px; margin-top:6px; display:flex; gap:3px; }
+  .strength-seg { flex:1; border-radius:4px; background:var(--border); transition:background .3s; }
+  .strength-seg.weak { background:#ef4444; }
+  .strength-seg.medium { background:#f59e0b; }
+  .strength-seg.strong { background:#10b981; }
+
+  .terms-row { display:flex; align-items:flex-start; gap:10px; margin-bottom:20px; }
+  .terms-row input { accent-color:var(--primary); width:15px; height:15px; margin-top:2px; flex-shrink:0; }
+  .terms-row label { font-size:13px; color:var(--muted); line-height:1.5; }
+  .terms-row label a { color:var(--primary); font-weight:600; text-decoration:none; }
+
+  .btn-signup { width:100%; background:linear-gradient(135deg,var(--primary),var(--primary-light)); color:white; border:none; border-radius:10px; padding:13px; font-size:15px; font-weight:700; font-family:'DM Sans',sans-serif; cursor:pointer; transition:all .2s; box-shadow:0 4px 14px rgba(37,99,235,.35); position:relative; overflow:hidden; }
+  .btn-signup::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,transparent,rgba(255,255,255,.1)); opacity:0; transition:opacity .2s; }
+  .btn-signup:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(37,99,235,.4); }
+  .btn-signup:hover::after { opacity:1; }
+  .btn-signup:disabled { opacity:.6; cursor:not-allowed; transform:none; }
+
+  .error-msg { background:#fef2f2; border:1px solid #fecaca; color:#dc2626; border-radius:8px; padding:10px 14px; font-size:13px; margin-bottom:14px; display:none; }
+  .success-msg { background:#f0fdf4; border:1px solid #86efac; color:#059669; border-radius:8px; padding:10px 14px; font-size:13px; margin-bottom:14px; display:none; }
+
+  .sign-in-row { text-align:center; margin-top:18px; font-size:13px; color:var(--muted); }
+  .sign-in-row a { color:var(--primary); font-weight:600; text-decoration:none; }
+
+  @media(max-width:700px){ .wrapper{grid-template-columns:1fr;} .left-panel{display:none;} .right-panel{padding:36px 26px;} }
+</style>
+</head>
+<body>
+<div class="bg-blob blob1"></div>
+<div class="bg-blob blob2"></div>
+
+<div class="wrapper">
+  <!-- LEFT -->
+  <div class="left-panel">
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <span class="brand-name">Kayas ATS</span>
+    </div>
+
+    <div class="hero-text">
+      <div class="hero-title">Start hiring<br><span>the right people.</span></div>
+      <div class="hero-desc">Join thousands of recruiters who trust Kayas ATS to manage their entire hiring process efficiently.</div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-text"><strong>Create your account</strong><span>Free setup in under 2 minutes</span></div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-text"><strong>Post your first job</strong><span>Reach thousands of candidates instantly</span></div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-text"><strong>Start tracking applications</strong><span>Manage your pipeline visually</span></div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-text"><strong>Hire the best talent</strong><span>Make faster, smarter hiring decisions</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="left-footer">© 2026 Kayas Technologies. All rights reserved.</div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right-panel">
+    <div class="form-header">
+      <div class="form-title">Create your account ✨</div>
+      <div class="form-subtitle">Already have an account? <a href="login.html">Sign in here</a></div>
+    </div>
+
+    <div class="error-msg" id="errorMsg"></div>
+    <div class="success-msg" id="successMsg"></div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">First Name</label>
+        <div class="input-wrap">
+          <span class="input-icon">👤</span>
+          <input type="text" class="form-input" id="firstName" placeholder="Amit">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Last Name</label>
+        <div class="input-wrap">
+          <span class="input-icon">👤</span>
+          <input type="text" class="form-input" id="lastName" placeholder="Rathore">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Work Email</label>
+      <div class="input-wrap">
+        <span class="input-icon">📧</span>
+        <input type="email" class="form-input" id="regEmail" placeholder="amit@company.com">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Role / Designation</label>
+      <div class="input-wrap">
+        <select class="form-input no-icon" id="regRole" style="padding-left:13px;cursor:pointer">
+          <option value="Recruiter">Recruiter</option>
+          <option value="HR Manager">HR Manager</option>
+          <option value="Administrator">Administrator</option>
+          <option value="Hiring Manager">Hiring Manager</option>
+          <option value="Talent Acquisition">Talent Acquisition</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <div class="input-wrap">
+        <span class="input-icon">🔒</span>
+        <input type="password" class="form-input" id="regPassword" placeholder="Create a strong password" oninput="checkStrength(this.value)">
+      </div>
+      <div class="strength-bar" id="strengthBar">
+        <div class="strength-seg" id="seg1"></div>
+        <div class="strength-seg" id="seg2"></div>
+        <div class="strength-seg" id="seg3"></div>
+        <div class="strength-seg" id="seg4"></div>
+      </div>
+      <div class="password-hint" id="strengthText">Use 8+ characters with letters, numbers & symbols</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Confirm Password</label>
+      <div class="input-wrap">
+        <span class="input-icon">🔐</span>
+        <input type="password" class="form-input" id="regConfirm" placeholder="Repeat your password">
+      </div>
+    </div>
+
+    <div class="terms-row">
+      <input type="checkbox" id="agreeTerms">
+      <label for="agreeTerms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a> of Kayas ATS</label>
+    </div>
+
+    <button class="btn-signup" onclick="handleRegister()" id="registerBtn">Create Account →</button>
+
+    <div class="sign-in-row">
+      Already have an account? <a href="login.html">Sign in →</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  function checkStrength(pw) {
+    let score = 0;
+    if(pw.length >= 8) score++;
+    if(/[A-Z]/.test(pw)) score++;
+    if(/[0-9]/.test(pw)) score++;
+    if(/[^A-Za-z0-9]/.test(pw)) score++;
+
+    const segs = ['seg1','seg2','seg3','seg4'];
+    const colors = ['weak','weak','medium','strong'];
+    segs.forEach((id,i) => {
+      const el = document.getElementById(id);
+      el.className = 'strength-seg' + (i < score ? ' ' + (score <= 1 ? 'weak' : score === 2 ? 'medium' : score === 3 ? 'medium' : 'strong') : '');
+    });
+
+    const txt = document.getElementById('strengthText');
+    if(!pw) { txt.textContent = 'Use 8+ characters with letters, numbers & symbols'; txt.style.color=''; }
+    else if(score <= 1) { txt.textContent = '⚠️ Weak password'; txt.style.color='#ef4444'; }
+    else if(score === 2) { txt.textContent = '⚡ Fair password — add symbols for strength'; txt.style.color='#f59e0b'; }
+    else if(score === 3) { txt.textContent = '👍 Good password'; txt.style.color='#059669'; }
+    else { txt.textContent = '✅ Strong password!'; txt.style.color='#059669'; }
+  }
+
+  async function handleRegister() {
+    const firstName = document.getElementById('firstName').value.trim();
+    const lastName = document.getElementById('lastName').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const password = document.getElementById('regPassword').value;
+    const confirm = document.getElementById('regConfirm').value;
+    const role = document.getElementById('regRole').value;
+    const agreed = document.getElementById('agreeTerms').checked;
+
+    const errEl = document.getElementById('errorMsg');
+    const sucEl = document.getElementById('successMsg');
+    errEl.style.display = 'none';
+    sucEl.style.display = 'none';
+
+    if(!firstName || !lastName) return showError('Please enter your full name.');
+    if(!email || !email.includes('@')) return showError('Please enter a valid email address.');
+    if(password.length < 6) return showError('Password must be at least 6 characters.');
+    if(password !== confirm) return showError('Passwords do not match.');
+    if(!agreed) return showError('Please agree to the Terms of Service to continue.');
+
+    const btn = document.getElementById('registerBtn');
+    btn.disabled = true;
+    btn.textContent = 'Creating account...';
+
+    try {
+      const res = await fetch('http://localhost:3001/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: firstName + ' ' + lastName, email, password, role })
+      });
+      const data = await res.json();
+
+      if(data.success) {
+        localStorage.setItem('kayas_user', JSON.stringify(data.data));
+        sucEl.textContent = '🎉 Account created! Redirecting to dashboard...';
+        sucEl.style.display = 'block';
+        btn.style.background = 'linear-gradient(135deg,#059669,#10b981)';
+        btn.textContent = '✅ Account Created!';
+        setTimeout(() => window.location.href = 'index.html', 1200);
+      } else {
+        showError(data.error || 'Registration failed. Please try again.');
+        btn.disabled = false;
+        btn.textContent = 'Create Account →';
+      }
+    } catch(e) {
+      // Fallback: offline mode — store locally
+      const user = { id: Date.now(), name: firstName+' '+lastName, email, role };
+      localStorage.setItem('kayas_user', JSON.stringify(user));
+      sucEl.textContent = '🎉 Account created! Redirecting...';
+      sucEl.style.display = 'block';
+      btn.style.background = 'linear-gradient(135deg,#059669,#10b981)';
+      btn.textContent = '✅ Account Created!';
+      setTimeout(() => window.location.href = 'index.html', 1200);
+    }
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('errorMsg');
+    el.textContent = '❌ ' + msg;
+    el.style.display = 'block';
+    setTimeout(() => el.style.display='none', 4000);
+  }
+
+  // Enter key
+  document.addEventListener('keydown', e => { if(e.key==='Enter') handleRegister(); });
+
+  // Already logged in
+  if(localStorage.getItem('kayas_user')) window.location.href = 'index.html';
+</script>
+</body>
+</html>

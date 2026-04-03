@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kayas ATS</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+      <span class="logo-text">Kayas ATS</span>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">
+        <div class="nav-label">Main</div>
+        <div class="nav-item active" data-page="dashboard">
+          <span class="icon">📊</span> Dashboard
+        </div>
+        <div class="nav-item" data-page="jobs">
+          <span class="icon">💼</span> Job Requisitions
+          <span class="nav-badge" id="jobsBadge">0</span>
+        </div>
+        <div class="nav-item" data-page="candidates">
+          <span class="icon">👥</span> Candidates
+          <span class="nav-badge" id="candidatesBadge">0</span>
+        </div>
+        <div class="nav-item" data-page="pipeline">
+          <span class="icon">🔄</span> Pipeline
+        </div>
+        <div class="nav-item" data-page="interviews">
+          <span class="icon">📅</span> Interviews
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Tools</div>
+        <div class="nav-item" data-page="reports">
+          <span class="icon">📈</span> Reports
+        </div>
+        <div class="nav-item" data-page="settings">
+          <span class="icon">⚙️</span> Settings
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="avatar" id="sidebarAvatar">KA</div>
+        <div class="user-info">
+          <div class="name" id="sidebarName">Kayas Admin</div>
+          <div class="role" id="sidebarRole">Administrator</div>
+        </div>
+        <span class="logout-btn" onclick="logout()" title="Sign Out">🚪</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-title" id="pageTitle">Dashboard</div>
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" id="globalSearch" placeholder="Search candidates, jobs..." oninput="handleSearch(this.value)">
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" id="addBtn" onclick="openAddModal()">+ Add New</button>
+        <div class="notif-btn" onclick="toggleNotif()">🔔<span class="notif-dot" id="notifDot"></span></div>
+      </div>
+    </div>
+
+    <!-- API ERROR BANNER -->
+    <div id="apiBanner" class="api-banner hidden">
+      ⚠️ Cannot connect to backend. Make sure the server is running on <strong>http://localhost:3001</strong>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+      <div id="loading" class="loading-overlay hidden"><div class="spinner"></div></div>
+
+      <!-- DASHBOARD PAGE -->
+      <div class="page active fade-in" id="page-dashboard">
+        <div class="tabs">
+          <div class="tab active">Overview</div>
+        </div>
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card blue skeleton"><div style="height:80px"></div></div>
+          <div class="stat-card green skeleton"><div style="height:80px"></div></div>
+          <div class="stat-card yellow skeleton"><div style="height:80px"></div></div>
+          <div class="stat-card purple skeleton"><div style="height:80px"></div></div>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Recent Applications</div>
+              <div class="card-action" onclick="showPage('candidates')">View All →</div>
+            </div>
+            <table><thead><tr><th>Candidate</th><th>Position</th><th>Stage</th><th>Applied</th></tr></thead>
+            <tbody id="recentAppsTable"><tr><td colspan="4" class="text-center muted">Loading...</td></tr></tbody></table>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Recent Activity</div></div>
+            <div class="activity-list" id="activityList"><div class="muted" style="padding:16px">Loading...</div></div>
+          </div>
+        </div>
+        <div class="section-title" style="margin-top:24px">Hiring Funnel</div>
+        <div class="card"><div style="padding:20px"><div id="funnelChart"></div></div></div>
+      </div>
+
+      <!-- JOBS PAGE -->
+      <div class="page fade-in" id="page-jobs">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select class="chip-select" id="jobStatusFilter" onchange="loadJobs()">
+              <option value="">All Status</option>
+              <option value="Active">Active</option>
+              <option value="Paused">Paused</option>
+              <option value="Closed">Closed</option>
+            </select>
+            <select class="chip-select" id="jobDeptFilter" onchange="loadJobs()">
+              <option value="">All Departments</option>
+              <option value="Engineering">Engineering</option>
+              <option value="Product">Product</option>
+              <option value="Design">Design</option>
+              <option value="Analytics">Analytics</option>
+              <option value="Infrastructure">Infrastructure</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="openAddModal()">+ New Job</button>
+        </div>
+        <div class="jobs-grid" id="jobsGrid"><div class="muted">Loading jobs...</div></div>
+      </div>
+
+      <!-- CANDIDATES PAGE -->
+      <div class="page fade-in" id="page-candidates">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select class="chip-select" id="candidateStageFilter" onchange="loadCandidates()">
+              <option value="">All Stages</option>
+              <option value="Applied">Applied</option>
+              <option value="Screening">Screening</option>
+              <option value="Assessment">Assessment</option>
+              <option value="Interview">Interview</option>
+              <option value="Offer">Offer</option>
+              <option value="Hired">Hired</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="openAddModal()">+ Add Candidate</button>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Candidate</th><th>Position</th><th>Source</th><th>Stage</th><th>Score</th><th>Applied</th><th>Action</th></tr></thead>
+            <tbody id="candidatesTable"><tr><td colspan="7" class="text-center muted">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PIPELINE PAGE -->
+      <div class="page fade-in" id="page-pipeline">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+          <select class="chip-select" id="pipelineJobFilter" onchange="loadPipeline()" style="min-width:220px">
+            <option value="">All Jobs</option>
+          </select>
+          <span style="font-size:13px;color:var(--muted)">Click a card to view candidate details</span>
+        </div>
+        <div class="pipeline" id="pipelineBoard"></div>
+      </div>
+
+      <!-- INTERVIEWS PAGE -->
+      <div class="page fade-in" id="page-interviews">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+          <select class="chip-select" id="interviewStatusFilter" onchange="loadInterviews()">
+            <option value="">All Status</option>
+            <option value="Scheduled">Scheduled</option>
+            <option value="Completed">Completed</option>
+            <option value="No Show">No Show</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+          <button class="btn btn-primary" onclick="openScheduleModal()">+ Schedule Interview</button>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Candidate</th><th>Position</th><th>Type</th><th>Date & Time</th><th>Interviewer</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="interviewsTable"><tr><td colspan="7" class="text-center muted">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REPORTS PAGE -->
+      <div class="page fade-in" id="page-reports">
+        <div class="section-title">Recruitment Analytics</div>
+        <div class="stats-grid" id="reportStatsGrid"></div>
+        <div style="margin-top:20px" class="card">
+          <div class="card-header"><div class="card-title">Stage Breakdown</div></div>
+          <div style="padding:20px" id="reportFunnel"></div>
+        </div>
+      </div>
+
+      <!-- SETTINGS PAGE -->
+      <div class="page fade-in" id="page-settings">
+        <div class="section-title">Settings</div>
+        <div class="card" style="max-width:560px">
+          <div class="card-header"><div class="card-title">General Settings</div></div>
+          <div class="modal-body">
+            <div class="form-group"><label class="form-label">Company Name</label><input type="text" class="form-input" value="Kayas Technologies"></div>
+            <div class="form-group"><label class="form-label">Default Currency</label><select class="form-input"><option>INR (₹)</option><option>USD ($)</option></select></div>
+            <div class="form-group"><label class="form-label">Default Notice Period (days)</label><input type="number" class="form-input" value="30"></div>
+            <div class="form-actions"><button class="btn btn-primary">Save Settings</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODALS ===== -->
+
+<!-- ADD JOB MODAL -->
+<div class="modal-overlay" id="addJobModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add New Job Requisition</div>
+      <div class="modal-close" onclick="closeModal('addJobModal')">✕</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Job Title *</label><input type="text" class="form-input" id="jobTitle" placeholder="e.g. Senior React Developer"></div>
+        <div class="form-group"><label class="form-label">Department *</label>
+          <select class="form-input" id="jobDept"><option>Engineering</option><option>Product</option><option>Design</option><option>Analytics</option><option>Infrastructure</option><option>HR</option><option>Sales</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Location *</label><input type="text" class="form-input" id="jobLocation" placeholder="e.g. Remote, Bengaluru"></div>
+        <div class="form-group"><label class="form-label">Employment Type</label>
+          <select class="form-input" id="jobType"><option>Full-time</option><option>Part-time</option><option>Contract</option><option>Internship</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Min Salary (₹)</label><input type="number" class="form-input" id="jobMinSal" placeholder="e.g. 1500000"></div>
+        <div class="form-group"><label class="form-label">Max Salary (₹)</label><input type="number" class="form-input" id="jobMaxSal" placeholder="e.g. 3000000"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Description</label><textarea class="form-input" id="jobDesc" rows="4" placeholder="Describe the role, responsibilities, and requirements..."></textarea></div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" onclick="closeModal('addJobModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="createJob()">Create Job →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD CANDIDATE MODAL -->
+<div class="modal-overlay" id="addCandidateModal">
+  <div class="modal" style="width:600px">
+    <div class="modal-header">
+      <div class="modal-title">Add New Candidate</div>
+      <div class="modal-close" onclick="closeModal('addCandidateModal')">✕</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Full Name *</label><input type="text" class="form-input" id="cName" placeholder="e.g. Priya Sharma"></div>
+        <div class="form-group"><label class="form-label">Email *</label><input type="email" class="form-input" id="cEmail" placeholder="e.g. priya@gmail.com"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Phone</label><input type="text" class="form-input" id="cPhone" placeholder="+91-9876543210"></div>
+        <div class="form-group"><label class="form-label">Location</label><input type="text" class="form-input" id="cLocation" placeholder="e.g. Bengaluru"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Experience (Years)</label><input type="number" class="form-input" id="cExp" placeholder="e.g. 5"></div>
+        <div class="form-group"><label class="form-label">Source</label>
+          <select class="form-input" id="cSource"><option>LinkedIn</option><option>Naukri</option><option>Referral</option><option>Careers Page</option><option>Direct</option><option>Other</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Current CTC (₹)</label><input type="number" class="form-input" id="cCurrentCtc" placeholder="e.g. 1500000"></div>
+        <div class="form-group"><label class="form-label">Expected CTC (₹)</label><input type="number" class="form-input" id="cExpectedCtc" placeholder="e.g. 2200000"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Notice Period (Days)</label><input type="number" class="form-input" id="cNotice" placeholder="30" value="30"></div>
+        <div class="form-group"><label class="form-label">Apply for Job</label>
+          <select class="form-input" id="cJobId"><option value="">-- Select Job (Optional) --</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Skills (comma separated)</label><input type="text" class="form-input" id="cSkills" placeholder="e.g. React, TypeScript, Node.js"></div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" onclick="closeModal('addCandidateModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="createCandidate()">Add Candidate →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CANDIDATE DETAIL MODAL -->
+<div class="modal-overlay" id="candidateDetailModal">
+  <div class="modal" style="width:640px">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="cdName">—</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px" id="cdJob">—</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn btn-ghost" style="font-size:12px" onclick="deleteCandidate()">🗑 Delete</button>
+        <div class="modal-close" onclick="closeModal('candidateDetailModal')">✕</div>
+      </div>
+    </div>
+    <div class="modal-body" id="cdBody">Loading...</div>
+  </div>
+</div>
+
+<!-- SCHEDULE INTERVIEW MODAL -->
+<div class="modal-overlay" id="scheduleModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Schedule Interview</div>
+      <div class="modal-close" onclick="closeModal('scheduleModal')">✕</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Candidate & Job</label>
+        <select class="form-input" id="intAppId"><option value="">-- Select Application --</option></select>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Interview Type</label>
+          <select class="form-input" id="intType"><option>Technical</option><option>HR Round</option><option>Case Study</option><option>Final</option><option>Group Discussion</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Date & Time</label>
+          <input type="datetime-local" class="form-input" id="intDateTime">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Interviewer Name</label><input type="text" class="form-input" id="intInterviewer" placeholder="e.g. Rohit Bansal"></div>
+        <div class="form-group"><label class="form-label">Meeting Link</label><input type="url" class="form-input" id="intMeetLink" placeholder="https://meet.google.com/..."></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" onclick="closeModal('scheduleModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="scheduleInterview()">Schedule →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

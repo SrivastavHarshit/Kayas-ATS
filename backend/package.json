@@ -1,0 +1,12 @@
+{
+  "name": "kayas-ats",
+  "version": "2.0.0",
+  "description": "Kayas ATS — Zero dependency ATS using Node.js built-ins only",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --experimental-sqlite server.js",
+    "dev": "node --experimental-sqlite --watch server.js"
+  },
+  "engines": { "node": ">=22.5.0" },
+  "dependencies": {}
+}
